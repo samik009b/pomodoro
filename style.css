@@ -1,1 +1,241 @@
-:root{color-scheme:dark;--bg:#242521;--fg:#eee5d2;--muted:#aaa795;--accent:#d9b66f;--line:#41443b;font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg)}*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}main{width:min(100%,360px);text-align:center}header{font-size:12px;letter-spacing:.25em;font-weight:700;color:var(--muted);margin-bottom:32px}header span{color:var(--accent)}button{font:inherit;color:var(--fg);border:1px solid var(--line);background:transparent;border-radius:12px;min-height:48px;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.presets{display:flex;gap:8px;margin:0 auto 32px;max-width:240px}.presets button{flex:1;font-size:14px}.presets button[aria-pressed=true]{background:#37382e;border-color:var(--accent);color:var(--accent)}.clock{position:relative;width:min(100%,300px);aspect-ratio:1;margin:auto auto 32px}.clock svg{width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:3}.track{stroke:var(--line)}#ring{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0}.face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}#phase{font-size:12px;letter-spacing:.22em;color:var(--accent);font-weight:700}#time{font-size:clamp(48px,15vw,68px);font-weight:300;letter-spacing:-.06em;font-variant-numeric:tabular-nums;line-height:1.15}#status,#next{font-size:13px;color:var(--muted)}.controls{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px}.controls button{min-height:54px}#play{background:var(--accent);color:#242521;font-weight:700;border:0}#next{margin:20px 0 0}body.rest{--accent:#a8c390} @media(max-height:550px){header{margin-bottom:12px}.presets{margin-bottom:12px}.clock{width: min(100%,190px);margin-bottom:12px}#time{font-size:42px}}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: system-ui, sans-serif;
+}
+body {
+  --bg: #252721;
+  --ink: #e8d8b2;
+  --accent: #e4b86b;
+  --muted: #a69b83;
+  --panel: #34362e;
+  background: var(--bg);
+  color: var(--ink);
+  transition:
+    background 0.6s,
+    color 0.6s;
+}
+body.rest {
+  --bg: #202e2b;
+  --ink: #d8e9d6;
+  --accent: #a8d6ac;
+  --muted: #92aaa0;
+  --panel: #30453d;
+}
+main {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.clock {
+  width: min(84vw, 430px);
+  text-align: center;
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.35s,
+    opacity 0.35s;
+  transform: scale(0.78);
+}
+#phase {
+  font-size: clamp(16px, 3.5vw, 24px);
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+#time {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: clamp(88px, min(37vw, 27dvh), 240px);
+  line-height: 0.84;
+  font-weight: 650;
+  letter-spacing: -0.075em;
+  font-variant-numeric: tabular-nums;
+}
+#time span {
+  display: block;
+  padding-right: 0.075em;
+}
+#time span[hidden] {
+  display: none;
+}
+#seconds {
+  color: var(--accent);
+  margin-top: 0.12em;
+}
+.progress {
+  height: 3px;
+  background: var(--panel);
+  margin: 32px auto 0;
+  width: 55%;
+  border-radius: 4px;
+  overflow: hidden;
+}
+#fill {
+  height: 100%;
+  background: var(--accent);
+  width: 100%;
+  transition:
+    width 0.3s linear,
+    background 0.6s;
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(24px, env(safe-area-inset-top)) 20px
+    max(24px, env(safe-area-inset-bottom));
+  transition:
+    opacity 0.35s,
+    transform 0.45s;
+  pointer-events: none;
+}
+.overlay > * {
+  pointer-events: auto;
+}
+header {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+  margin: 8px 0 20px;
+}
+.presets,
+.controls {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.bottom {
+  margin-top: auto;
+  text-align: center;
+  width: min(100%, 420px);
+  background: var(--bg);
+  border-radius: 22px;
+  padding: 8px 0 0;
+  transition: background 0.6s;
+}
+button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  padding: 12px 18px;
+  min-height: 48px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background 0.25s,
+    transform 0.2s,
+    color 0.25s;
+}
+button:active {
+  transform: scale(0.95);
+}
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#play {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+  min-width: 110px;
+}
+p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 12px 0;
+}
+body.running .clock {
+  transform: scale(1);
+  filter: none;
+  opacity: 1;
+}
+body.running .overlay {
+  opacity: 0;
+  transform: translateY(12px);
+  visibility: hidden;
+}
+body.paused .clock {
+  filter: blur(7px);
+  opacity: 0.38;
+  transform: scale(0.92);
+}
+#touch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  z-index: 3;
+}
+#touch[hidden] {
+  display: none;
+}
+body.paused .bottom {
+  animation: pop 0.35s both;
+}
+@keyframes pop {
+  from {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #time {
+    flex-direction: row;
+    gap: 0.18em;
+    font-size: min(26vw, 40dvh);
+  }
+  #seconds {
+    margin: 0;
+  }
+  .clock {
+    width: 90%;
+  }
+  .progress {
+    margin-top: 12px;
+  }
+  .overlay {
+    padding: 8px;
+  }
+  header {
+    display: none;
+  }
+  .bottom {
+    padding: 0;
+  }
+  p {
+    margin: 3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,2 +1,48 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#242521"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><title>Focus</title><link rel="stylesheet" href="style.css"><script src="timer.js" defer></script></head><body><main><header>FOCUS <span> / </span> REST</header><div class="presets" aria-label="Timer duration"><button data-min="25" aria-pressed="true">25 / 5</button><button data-min="50" aria-pressed="false">50 / 10</button></div><div class="clock"><svg viewBox="0 0 280 280" aria-hidden="true"><circle class="track" cx="140" cy="140" r="132"/><circle id="ring" cx="140" cy="140" r="132" pathLength="100"/></svg><div class="face"><div id="phase">FOCUS</div><div id="time" role="timer">25:00</div><div id="status" aria-live="polite">Ready</div></div></div><div class="controls"><button id="reset" aria-label="Reset timer">Reset</button><button id="play">Start</button><button id="skip">Break</button></div><p id="next">Next: 5 min break</p></main></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#252721" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="icon-192.png" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="timer.js" defer></script>
+    <title>Focus</title>
+  </head>
+  <body>
+    <main id="app">
+      <section class="clock" aria-label="Countdown">
+        <div id="phase">FOCUS</div>
+        <div id="time" role="timer">
+          <span id="hours" hidden>00</span><span id="minutes">25</span
+          ><span id="seconds">00</span>
+        </div>
+        <div class="progress"><div id="fill"></div></div>
+      </section>
+      <div class="overlay" id="overlay">
+        <header>F O C U S</header>
+        <div class="presets">
+          <button data-min="25" aria-pressed="true">25 / 5</button
+          ><button data-min="50" aria-pressed="false">50 / 10</button>
+        </div>
+        <div class="bottom">
+          <p id="status" role="status">Ready</p>
+          <div class="controls">
+            <button id="reset">Reset</button><button id="play">Start</button
+            ><button id="skip">Break</button>
+          </div>
+          <p id="next">Next: 5 min break</p>
+        </div>
+      </div>
+      <button
+        id="touch"
+        aria-label="Pause timer and show controls"
+        hidden
+      ></button>
+    </main>
+  </body>
+</html>
