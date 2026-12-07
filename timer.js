@@ -1,0 +1,11 @@
+const $=id=>document.getElementById(id);
+let focus=25, rest=false, remaining=focus*60000, deadline=0, running=false, audio;
+const duration=()=> (rest?focus/5:focus)*60000;
+function render(){const seconds=Math.ceil(remaining/1000);$('time').textContent=`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;$('ring').style.strokeDashoffset=100*(1-remaining/duration());$('phase').textContent=rest?'REST':'FOCUS';$('play').textContent=running?'Pause':remaining===duration()?'Start':'Resume';$('skip').textContent=rest?'Focus':'Break';$('next').textContent=rest?`Next: ${focus} min focus`:`Next: ${focus/5} min break`;document.body.classList.toggle('rest',rest);document.title=`${$('time').textContent} · ${rest?'Rest':'Focus'}`;}
+function sound(){try{if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=660;g.gain.setValueAtTime(.12,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.7);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.7);}catch{}if(navigator.vibrate)navigator.vibrate([150,100,150]);}
+function reset(){running=false;deadline=0;remaining=duration();$('status').textContent='Ready';render();}
+function tick(){if(!running)return;remaining=Math.max(0,deadline-Date.now());if(!remaining){running=false;sound();rest=!rest;remaining=duration();$('status').textContent=rest?'Focus complete':'Break complete';}render();}
+$('play').onclick=()=>{try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});}catch{}if(running){tick();if(!running)return;running=false;$('status').textContent='Paused';}else{deadline=Date.now()+remaining;running=true;$('status').textContent='Running';}render();};
+$('reset').onclick=reset;$('skip').onclick=()=>{rest=!rest;reset();};
+document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.min);if(n===focus)return;focus=n;rest=false;document.querySelectorAll('[data-min]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));reset();});
+setInterval(tick,200);document.addEventListener('visibilitychange',tick);render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.error);
